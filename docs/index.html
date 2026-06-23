@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TOF 网页上位机本机测试</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --panel-border: #d8dee8;
+      --text: #1f2937;
+      --muted: #667085;
+      --primary: #1769aa;
+      --primary-dark: #0f4f84;
+      --danger: #c43d3d;
+      --ok: #16875d;
+      --warning: #ad7116;
+      --code-bg: #111827;
+      --code-text: #dbeafe;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+    }
+
+    header {
+      border-bottom: 1px solid var(--panel-border);
+      background: var(--panel);
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 72px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      min-width: 118px;
+      justify-content: center;
+      padding: 8px 12px;
+      border: 1px solid var(--panel-border);
+      border-radius: 6px;
+      background: #f8fafc;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .status-pill.open {
+      border-color: #b7e4d5;
+      background: #ecfdf5;
+      color: var(--ok);
+    }
+
+    main {
+      padding: 24px 0 32px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    section {
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .section-title {
+      margin: 0;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--panel-border);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .section-body {
+      padding: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    select,
+    input,
+    textarea {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 10px;
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+      font-family: Consolas, "Courier New", monospace;
+      line-height: 1.5;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      min-height: 38px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 8px 12px;
+      background: var(--primary);
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--primary-dark);
+    }
+
+    button.secondary {
+      border-color: #cbd5e1;
+      background: #fff;
+      color: var(--text);
+    }
+
+    button.secondary:hover {
+      background: #f1f5f9;
+    }
+
+    button.danger {
+      background: var(--danger);
+    }
+
+    button.danger:hover {
+      background: #9f2f2f;
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .notice {
+      margin-top: 12px;
+      border-left: 4px solid var(--warning);
+      padding: 10px 12px;
+      background: #fff7ed;
+      color: #7c4a03;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .log-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .log-count {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .log {
+      min-height: 460px;
+      max-height: 640px;
+      overflow: auto;
+      border-radius: 6px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 12px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .rx {
+      color: #86efac;
+    }
+
+    .tx {
+      color: #93c5fd;
+    }
+
+    .error {
+      color: #fca5a5;
+    }
+
+    .system {
+      color: #fde68a;
+    }
+
+    @media (max-width: 860px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 14px 0;
+      }
+
+      .status-pill {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell topbar">
+      <div>
+        <h1>TOF 网页上位机本机测试</h1>
+        <div class="subtitle">本机服务地址：<span id="localAddress">读取中...</span></div>
+      </div>
+      <div id="statusPill" class="status-pill">未连接</div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="grid">
+      <section>
+        <h2 class="section-title">串口连接</h2>
+        <div class="section-body">
+          <div class="field">
+            <label for="ports">串口</label>
+            <select id="ports"></select>
+          </div>
+
+          <div class="field">
+            <label for="baudRate">波特率</label>
+            <input id="baudRate" type="number" min="1" value="115200" />
+          </div>
+
+          <div class="row">
+            <button id="refreshPortsBtn" class="secondary" type="button">刷新串口</button>
+            <button id="openSerialBtn" type="button">打开串口</button>
+            <button id="closeSerialBtn" class="danger" type="button">关闭串口</button>
+          </div>
+
+          <div class="notice">
+            先确认本机 C# WebHost 正在运行，再连接设备。第一阶段只做单机测试，官网后续只放入口。
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">测试指令</h2>
+        <div class="section-body">
+          <div class="field">
+            <label for="hexCommand">HEX 指令</label>
+            <textarea id="hexCommand" spellcheck="false">DF 00 00 05 01 04 20 01 00 00 34</textarea>
+            <div class="hint">支持空格、逗号、短横线或连续 HEX，例如 DF00000501042001000034。</div>
+          </div>
+
+          <div class="row">
+            <button id="queryDeviceBtn" type="button">发送查询指令</button>
+            <button id="sendHexBtn" class="secondary" type="button">发送 HEX</button>
+            <button id="clearLogBtn" class="secondary" type="button">清空界面日志</button>
+          </div>
+        </div>
+      </section>
+
+      <section style="grid-column: 1 / -1;">
+        <h2 class="section-title">收发日志</h2>
+        <div class="section-body">
+          <div class="log-toolbar">
+            <div id="logCount" class="log-count">0 条</div>
+            <button id="reloadLogsBtn" class="secondary" type="button">重新读取</button>
+          </div>
+          <div id="log" class="log"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
